@@ -87,6 +87,7 @@
             "group": "Routes",
             "pages": [
               "architecture/swift",
+              "architecture/blink",
               "architecture/mctp",
               "architecture/wh-swap"
             ]

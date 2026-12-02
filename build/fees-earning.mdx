@@ -12,6 +12,8 @@ Two things can happen on a swap: Mayan may take a protocol fee, and if you set a
 
 Other methods do charge one, and the rate can change. The live value for any quote is returned as `protocolBps` in the quote response, so read it rather than hardcoding it.
 
+Blink quotes are the exception. They carry no `protocolBps`, and the fee is returned in dollars as `protocolFeeUsd` instead. See [Blink](/architecture/blink#fees).
+
 ## Relayer fees
 
 Route-dependent, and returned per quote:
@@ -24,7 +26,7 @@ Route-dependent, and returned per quote:
 | `clientRelayerFeeSuccess` | Total dollar value of relayer fees if the swap succeeds. |
 | `clientRelayerFeeRefund` | Total dollar value if it refunds. |
 
-Show `clientRelayerFeeSuccess` if you display a cost breakdown. It is already the aggregate.
+Show `clientRelayerFeeSuccess` if you display a cost breakdown. It is already the aggregate. On Blink quotes it also includes the protocol fee and the referrer fee, so do not add `protocolFeeUsd` on top of it.
 
 ## Earning as an integrator
 
@@ -51,6 +53,7 @@ Each route collects and pays differently.
 | Route | Paid on | Collected in | Maximum rate | Paid only if |
 | --- | --- | --- | --- | --- |
 | Swift | Source chain | The locked source asset, typically USDC, USDT or ETH | 200 bps | The order completes |
+| Blink | Source chain | The locked source asset | 200 bps | The order completes, the quote was requested with a Mayan API key, and the balance is claimed |
 | MCTP | Destination chain | The stablecoin minted during bridging | 100 bps from Solana, 50 bps from other chains | The order completes and includes a swap on the destination chain |
 | Fast MCTP | Destination chain | The stablecoin minted during bridging | 100 bps | The order completes |
 | Wormhole Swap | Solana | The output token | 50 bps, 10 bps by default | The order completes and includes a swap |
@@ -59,7 +62,7 @@ Two cases earn nothing. On MCTP, a plain USDC to USDC transfer has no destinatio
 
 ### Setting the rate
 
-On Swift, MCTP and Fast MCTP, the rate is the `bps` of your wallet in `referrers`, or `referrerBps` when you use `referrer`.
+On Swift, Blink, MCTP and Fast MCTP, the rate is the `bps` of your wallet in `referrers`, or `referrerBps` when you use `referrer`.
 
 On Wormhole Swap the rate is set onchain instead. Use [Referrer Fee Management](https://explorer.mayan.finance/referrer-fee) to set it against your Solana address.
 
@@ -69,6 +72,8 @@ With a single referrer wallet, the fee transfers straight to your address when t
 
 - **Swift with an EVM source chain.** The fee is credited when the order is unlocked on the source chain, in the locked source asset.
 - **Same-chain swaps on EVM chains.**
+
+Blink pays differently from both. Its referrer fees are paid through vouchers, which the owner of the API key that requested the quote claims. See [Blink](/architecture/blink#referrer-fees).
 
 Mayan pays out fee manager balances at least once a week. A balance is paid out when all of these hold:
 

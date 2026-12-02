@@ -33,7 +33,7 @@ Every chain Mayan supports, with the identifiers you pass to the API and the con
 
 ## EVM contracts
 
-The Forwarder is the single entry point for EVM swaps. It and the fee manager are each deployed at the same address on every supported EVM chain.
+The Forwarder is the entry point for EVM swaps on every route except Blink, which has [its own contracts](#blink-contracts). It and the fee manager are each deployed at the same address on every supported EVM chain.
 
 | Contract | Address |
 | --- | --- |
@@ -88,6 +88,10 @@ See [Deposit Addresses](/features/deposit-addresses).
 Deposits go through the HyperEVM deposit processor, and withdrawals go through the Arbitrum withdraw processor. Bridge2 is Hyperliquid's own USDC bridge on Arbitrum, not a Mayan contract.
 
 See [HyperCore Deposit & Withdraw](/integration/hyperliquid).
+
+## Blink contracts
+
+Blink runs on its own contracts, which are listed on the [Blink](/architecture/blink#contract-addresses) page.
 
 ## API endpoints
 

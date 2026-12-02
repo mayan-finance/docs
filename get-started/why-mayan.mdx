@@ -20,6 +20,8 @@ Mayan calls its solvers drivers, a nod to the team's roots in ride-sharing routi
 
 That makes the price a market outcome at the moment of the fill, not a rate fixed when the quote was issued. There is no pool whose depth caps what the user receives, because the capital belongs to the drivers.
 
+[Blink](/architecture/blink) is the exception. A single operator fills its orders at the price set in the quote.
+
 ## Direct execution
 
 Mayan is the execution layer itself, not a router sitting on top of one.
@@ -32,7 +34,7 @@ Fewer hops, fewer middlemen, and the [fee](/build/fees-earning) on every swap yo
 
 Any token with a contract address, across every chain Mayan supports.
 
-Nothing to whitelist, nothing to add token by token. Three swap methods sit behind that surface, [Swift](/architecture/swift), [MCTP](/architecture/mctp) and [Wormhole Swap](/architecture/wh-swap), each suited to a different kind of move. Swift carries up to around \$3M in a single transaction depending on the chain, and MCTP up to around \$10M.
+Nothing to whitelist, nothing to add token by token. Four swap methods sit behind that surface, [Swift](/architecture/swift), [Blink](/architecture/blink), [MCTP](/architecture/mctp) and [Wormhole Swap](/architecture/wh-swap), each suited to a different kind of move. Swift carries up to around \$3M in a single transaction depending on the chain, and MCTP up to around \$10M.
 
 ## Simplicity
 

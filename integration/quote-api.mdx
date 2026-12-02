@@ -49,7 +49,7 @@ curl -X 'GET' 'https://price-api.mayan.finance/v3/quote?amountIn=100&fromToken=0
 | gasDrop | Number | No | Default is 0. Amount of native gas to deliver to the user on the destination chain |
 | fullList | Boolean | No | Default is `false`. Enables returning all available quote options instead of the default limited (fastest and best-return) results |
 | destinationAddress | String | No | Helps provide a more accurate quote, for example by checking whether the Solana ATA exists. |
-| apiKey | String | No | Defines an API key that prevents the **rate-limit-exceeded** error on a per-IP basis. |
+| apiKey | String | No | Defines an API key that prevents the **rate-limit-exceeded** error on a per-IP basis. Also required for referrer fees on Blink quotes. |
 | mpsDeposit | Boolean | No | Default is `false`. When `true`, attaches a [deposit address](#deposit-address-mpsdeposit) (`mpsDepositAddress`) to each eligible quote so a payer can fund the swap with a plain transfer instead of signing a transaction. Requires `destinationAddress`. See [deposit address](#deposit-address-mpsdeposit). |
 | mpsUserId | String | No | Integrator-scoped identity that keys the deposit address: a `0x`-prefixed hex string whose value fits in 20 bytes. Only used when `mpsDeposit` is `true`; when omitted it is derived from your `apiKey`. |
 
@@ -292,4 +292,4 @@ Use this endpoint to determine compatibility and availability of specific chains
 
 ### API Key:
 
-The `apiKey` parameter is optional. If you are using the Mayan SDK on a frontend and your request volume is low or comes from multiple origins, you can omit the `apiKey` to use the public endpoint. We recommend starting without an API key and only requesting one if you hit rate limits. To obtain an API key, email [**support@mayan.finance**](mailto:support@mayan.finance).
+The `apiKey` parameter is optional. If you are using the Mayan SDK on a frontend and your request volume is low or comes from multiple origins, you can omit the `apiKey` to use the public endpoint. We recommend starting without an API key and only requesting one if you hit rate limits. A quote that carries a referrer fee needs a key to be offered a Blink route. To obtain an API key, email [**support@mayan.finance**](mailto:support@mayan.finance).
