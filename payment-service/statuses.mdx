@@ -50,7 +50,7 @@ Solana:  pending_settle → settling → completed
 When a swap is in a `retrying` state (or `dead`), its `error` is a [structured error](/payment-service/api-reference#errors):
 
 ```json
-{ "code": "NO_ROUTE", "message": "No route available for this pair right now.", "retryable": true }
+{ "code": "NO_ROUTE", "message": "No swap route is available for this pair right now.", "retryable": true }
 ```
 
 - `error` is `null` on any non-failing state. A **non-null `error` never means success**. Success is always `status: "completed"` with `error: null`.

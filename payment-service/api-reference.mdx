@@ -58,9 +58,9 @@ API error responses use the same fields without `retryable`, wrapped as `{ "erro
 | `NOT_CONFIGURED` | no | A server feature is not configured |
 | `NOT_FOUND` | no | Resource does not exist |
 | `INSUFFICIENT_BALANCE` | yes | Relayer/wallet lacked funds to send the tx |
-| `AMOUNT_TOO_SMALL` | yes | Deposit value is below what the route allows; a later deposit can push it over |
+| `AMOUNT_TOO_SMALL` | yes* | Deposit value is below what the route allows; a later deposit can push it over. *Not retried for dust |
 | `FEE_NOT_COVERED` | yes | Collected fee does not cover settlement cost |
-| `NO_ROUTE` | yes | No quote/route available for this pair right now |
+| `NO_ROUTE` | yes* | No quote/route available for this pair right now. *Not retried when a token is not supported |
 | `QUOTE_INVALID` | yes | A quote was returned but failed validation |
 | `UNSUPPORTED_DEST` | no | Destination chain is not supported |
 | `INVALID_TOKEN` | no | The token address is not a valid token on that chain |
