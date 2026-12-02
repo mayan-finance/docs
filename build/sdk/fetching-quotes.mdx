@@ -54,11 +54,11 @@ These are the fields that matter in a confirmation screen.
 | `minAmountOut` | The floor on that amount. Part of what the user signs, so the order cannot fill below it. |
 | `etaSeconds` / `clientEta` | Estimated settlement time, in seconds and as a display string. |
 | `gasDrop` | Native gas delivered on the destination chain alongside the output. |
-| `type` | The transfer method the route uses: `SWIFT`, `MCTP`, `FAST_MCTP`, `WH`, or `MONO_CHAIN`. |
+| `type` | The transfer method the route uses: `SWIFT`, `BLINK`, `MCTP`, `FAST_MCTP`, `WH`, or `MONO_CHAIN`. |
 | `swiftAuctionMode` | On Swift quotes, how the output is determined. `2` settles at or above `minAmountOut`, `3` is exact-out. See [Guaranteed Price](/features/guaranteed-price). |
 | `gasless` | Whether the user signs a message instead of a transaction. Changes what `swapFromEvm` returns. See [gasless execution](/features/gasless-execution). |
 | `deadline64` | The timestamp after which the order becomes refundable rather than fillable. See [refunds](/how-mayan-works/refunds). |
-| `protocolBps` | The live protocol fee for this quote. Read it rather than hardcoding. |
+| `protocolBps` | The live protocol fee for this quote. Read it rather than hardcoding. Blink quotes return `protocolFeeUsd` instead. |
 
 ## Gas on destination ceilings
 
@@ -74,7 +74,7 @@ These are the fields that matter in a confirmation screen.
 | HyperEVM | 0.01 HYPE |
 | Arbitrum, Optimism, Base, Unichain, Linea | 0.01 ETH |
 
-A request above the ceiling fails with `GAS_DROP_TOO_HIGH`. On Solana a non-zero `gasDrop` must be at least 0.0009 SOL, or the request fails with `GAS_DROP_TOO_LOW`. Each quote also returns `maxUserGasDrop`, which can be lower than the ceiling on small swaps.
+A request above the ceiling fails with `GAS_DROP_TOO_HIGH`. On Solana a non-zero `gasDrop` must be at least 0.0009 SOL, or the request fails with `GAS_DROP_TOO_LOW`. Each quote also returns `maxUserGasDrop`, which can be lower than the ceiling on small swaps. On Blink quotes it is Blink's own limit for the destination chain.
 
 See [gas on destination](/application/gas-on-destination).
 

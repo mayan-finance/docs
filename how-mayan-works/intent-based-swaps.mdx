@@ -58,7 +58,7 @@ The method that fills an order sets how much it can carry. Swift handles up to a
 
 ## Which route fills it
 
-Three transfer methods sit underneath: [Swift](/architecture/swift), [MCTP and Fast MCTP](/architecture/mctp), and [Wormhole Swap](/architecture/wh-swap). A quote request returns the routes available for the pair, each tagged with the method it uses, and you choose which one to execute. Having all three under one integration is what lets it serve a small trade and a large one equally well.
+[Swift](/architecture/swift), [Blink](/architecture/blink), [MCTP and Fast MCTP](/architecture/mctp), and [Wormhole Swap](/architecture/wh-swap) are the four transfer methods that sit underneath. Blink is the exception to the competition described above, because a single operator fills its orders from its own inventory. A quote request returns the routes available for the pair, each tagged with the method it uses, and you choose which one to execute. Having all four under one integration is what lets it serve a small trade and a large one equally well.
 
 ## If an order is not filled
 

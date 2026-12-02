@@ -27,7 +27,7 @@ Pass the same object as `referrerAddresses` at swap time.
 - **The objects have to match.** The SDK throws at swap time if the object you pass differs from the one the quote was fetched with.
 - **POST flow only in the SDK.** `generateFetchQuoteUrl`, which builds a `GET` URL, throws when `referrers` is set. Use `fetchQuote` or `generateFetchQuoteUrlAndBody`.
 - **Each list is limited.** A network takes up to 10 wallets, each `bps` is an integer from 0 to 255, and an address can appear only once. A list that breaks these rules, or holds an address that is not valid for its network, fails the quote.
-- **Fewer routes are quoted.** A split on the source network is offered on Swift and on same-chain swaps, except same-chain swaps from Solana. MCTP and Fast MCTP pay on the destination network, and are not offered when that network's list holds more than one wallet. The route's maximum rate applies to the total of the split.
+- **Fewer routes are quoted.** A split on the source network is offered on Swift, on Blink and on same-chain swaps, except same-chain swaps from Solana. MCTP and Fast MCTP pay on the destination network, and are not offered when that network's list holds more than one wallet. The route's maximum rate applies to the total of the split.
 - **Use SDK v16.1.0 or later.** On older versions, a `referrers` list is always paid through an address derived from the list, even with one wallet per network, so it is quoted only on Swift and on same-chain swaps that do not start on Solana.
 
 ## Next steps

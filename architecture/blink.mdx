@@ -1,0 +1,122 @@
+---
+title: "Blink"
+description: "Mayan's inventory-backed method for cross-chain swaps, filled by a single operator from liquidity it holds on the destination chain."
+"og:title": "Blink"
+---
+
+Blink is Mayan's inventory-backed method for cross-chain swaps, and Mayan offers it whenever a route supports it. A single operator quotes each order, pays the user on the destination chain, and holds the user's deposit in escrow until it is released.
+
+The payout comes from inventory the operator already holds on the destination chain, so nothing waits on an auction or a cross-chain message.
+
+## How it works
+
+<Steps>
+  <Step title="The order is quoted">
+    The operator prices the order and stores its parameters. Their hash is returned with the quote and ties the deposit to that exact order.
+  </Step>
+  <Step title="The user deposits on the source chain">
+    Funds go into the Blink escrow along with the quote hash. When the input has to be swapped into the token the quote locks, the deposit goes through the Blink router first.
+  </Step>
+  <Step title="The operator pays the user">
+    Once the deposit is confirmed, the operator sends the output to the recipient on the destination chain. The user has their funds at this point.
+  </Step>
+  <Step title="The deposit is released">
+    The escrow releases the deposit to the operator after it has settled past a deep-reorg depth on the source chain.
+  </Step>
+</Steps>
+
+## Signer cluster
+
+Blink is run by a single operator, but no single machine can move funds on its own. Every payout, refund and release is signed by a cluster of seven signer nodes, each running on its own server.
+
+The signing key is a 5-of-7 threshold key. Each node holds one share of it, and no node ever holds the whole key. A signature exists only after at least five of the seven nodes have approved the transaction and signed it together.
+
+Each node checks the transaction independently, using its own view of the chain and its own prices. It confirms that the deposit has the confirmations it needs and that the transaction matches what the quote allows. One compromised server or data source cannot produce a signature by itself.
+
+Every node also keeps its own ledger of the transactions it has approved, and checks it before approving another. That stops the cluster from signing a second payout for the same order, or both a payout and a refund for the same deposit.
+
+The same cluster enforces the wait before a release or a refund, since it does not sign either one until the deposit has settled.
+
+## What it gives you
+
+- Non-stable tokens on either side, swapped on the source chain before the deposit and on the destination chain before the payout.
+- Referrer fees split across several wallets, each accruing its own share.
+- Integration through the [SDK](/build/sdk), where it is returned as quote type `BLINK`.
+
+## Fees
+
+**Blink's fee is built into the quote.** It consists of a spread on the trade and a flat one-cent fee, and the quoted output is already net of both.
+
+Blink quotes do not carry `protocolBps`. The fee is returned in dollars as `protocolFeeUsd`, so read it from each quote rather than hardcoding it.
+
+Gas costs are fixed when the quote is issued. The cost of the destination payout is priced into the output, and a later rise in gas does not reduce what the user receives. Refund gas is set aside as well, but it is charged only if the order is refunded.
+
+## Referrer fees
+
+Referrer fees on Blink accrue only on quotes requested with a Mayan API key. A quote that carries a referrer fee without a key is not offered a Blink route.
+
+<Info>
+  If you do not have a Mayan API key yet, see [How do I get an API key?](/resources/technical-faq#how-do-i-get-an-api-key) to request one.
+</Info>
+
+### How they accrue
+
+Blink does not pay referrer fees per swap. Each filled order records what it owes the referrers in its list, taken from the deposit in the token the quote locks.
+
+When the escrow releases that deposit, the referrer share moves into a vault that holds referrer fees. On EVM chains that vault is the fee manager, and on Solana and Sui it is the voucher vault.
+
+These balances belong to the integration whose API key requested the quote, and they are tracked per referrer address, chain and token.
+
+### Claiming with vouchers
+
+The owner of that API key has to claim a balance once the deposits behind it have been released. Each claim returns a voucher, which is a signed instruction to pay an exact amount of one token to one referrer address. Redeeming it onchain pays the referrer from the vault.
+
+On EVM chains the voucher is an EIP-712 signature, redeemed through `redeemVoucher` on the fee manager. On any chain, every voucher follows the same rules.
+
+- A voucher has no expiry date.
+- It can be redeemed only once.
+- Anyone can submit it, and the payment always goes to the referrer address it names.
+
+<Warning>
+  Claiming balances and vouchers with an API key is not open yet. A dashboard for it is on the way, and its launch will be announced on this page.
+</Warning>
+
+## Refunds
+
+An order is refunded when it cannot be filled. It is also refunded when the deposit does not match its quote, as in the cases below.
+
+- The deposit is in the wrong token.
+- The amount is below the quoted minimum.
+- The quote hash was already used.
+
+The escrow returns the deposit to the refund address on the source chain. If the input was swapped first, the refund comes back in the locked token rather than the one the user sent.
+
+A refund deducts the order's gas costs, capped at the refund fee committed in the quote. There is no protocol fee or referrer fee on a refund, and a deposit worth less than that fee is not refunded.
+
+If gas has climbed past the committed amount, the difference is not taken from the deposit. The refund is retried a few times and then held for manual review.
+
+## Contract addresses
+
+<Tabs>
+  <Tab title="EVM">
+    Blink uses the same addresses on every EVM chain.
+
+    | Contract | Address |
+    | --- | --- |
+    | **Router** | `0xE71d7501074D146F43763e78B7Fd21ab0338C19f` |
+    | **Escrow** | `0x62c613E2ae0A2A9df97cc95F1CD1b815f5b5C662` |
+    | **Solver** | `0x7cB40ecA034c2fa30B3293445eEf627b1B965221` |
+    | **Fee Manager** | `0x09bDcC6d27D7c806F382Cb3eD3E8E8e6dB4200Dc` |
+  </Tab>
+  <Tab title="Solana">
+    | Contract | Address |
+    | --- | --- |
+    | **Program** | `mayaNbPybxKTC5GwoJxicE8HQzRbp8qbM74nVPXmosb` |
+  </Tab>
+  <Tab title="Sui">
+    | Contract | Address |
+    | --- | --- |
+    | **Package** | `0x7ffaa2dd872f9dc53363ff8b1b1e41babe480a69e7b53af257c9789825e8ea8e` |
+    | **Escrow** | `0x5661ecfb14697c4c92acf83963e523b7a018c81eae5c9841493000741a946147` |
+  </Tab>
+</Tabs>

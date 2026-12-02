@@ -60,7 +60,7 @@ The steps below move **100 USDC on Arbitrum** into **SOL on Solana**. Any pair w
     | `minAmountOut` | The floor on that amount. |
     | `etaSeconds` / `clientEta` | Estimated settlement time, in seconds and as a display string. |
     | `gasDrop` | Native gas delivered on the destination chain alongside the output. |
-    | `type` | The route the order takes: `SWIFT`, `MCTP`, `FAST_MCTP`, `WH`, or `MONO_CHAIN`. |
+    | `type` | The route the order takes: `SWIFT`, `BLINK`, `MCTP`, `FAST_MCTP`, `WH`, or `MONO_CHAIN`. |
 
     <Note>
       On Swift quotes, `swiftAuctionMode` tells you how the output amount is determined. Mode `2` settles at or above `minAmountOut`, typically near `expectedAmountOut`. Mode `3` is exact-out, which means the user receives exactly `expectedAmountOut`. See [Guaranteed Price](/features/guaranteed-price) for which routes support it.

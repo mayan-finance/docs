@@ -33,7 +33,7 @@ The full parameter list is on the [Quote API](/integration/quote-api) page. The 
 | `sdkVersion` | Required. Requests without it fail with `406 SDK_VERSION_TOO_OLD`. Send the latest SDK version, for example `16_1_0`. |
 | `forwarderAddress` | The [Forwarder](/integration/forwarder-contract) address. Pass it on every EVM-source request, because Swift quotes are not returned without it. |
 | `fullList` | `true` returns every option, unsorted. Default returns at most two. |
-| `apiKey` | Raises the per-IP rate limit. |
+| `apiKey` | Raises the per-IP rate limit, and is required for referrer fees on Blink. |
 | `destinationAddress` | Improves accuracy, and is required for deposit addresses. |
 
 ## Read the quote

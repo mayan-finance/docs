@@ -26,7 +26,7 @@ Hand a quote to the function for its source chain. The user signs once, and deli
 
     `options.evmProvider` is required. Pass an ethers `JsonRpcProvider` on the source chain, from your own RPC endpoint. The call throws if it is missing or on a different chain than the signer.
 
-    **ERC20 allowance.** Approve the Mayan Forwarder contract before swapping an ERC20 input. The address is available as `addresses.MAYAN_FORWARDER_CONTRACT`. The SDK can do this for you:
+    **ERC20 allowance.** Approve the Mayan Forwarder contract before swapping an ERC20 input. The address is available as `addresses.MAYAN_FORWARDER_CONTRACT`. On `BLINK` quotes the spender is a Blink contract instead, and the helpers below already use it. The SDK can do this for you:
 
     ```typescript
     import {
