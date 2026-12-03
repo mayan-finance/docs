@@ -27,13 +27,14 @@ Every chain Mayan supports, with the identifiers you pass to the API and the con
 | Unichain | `unichain` | 44 | 130 |
 | HyperEVM | `hyperevm` | 47 | 999 |
 | Monad | `monad` | 48 | 143 |
+| Elysium | `elysium` | 74 | 99901 |
 | HyperCore | `hypercore` | 65000 | n/a |
 
 `GET https://price-api.mayan.finance/v3/chains` returns every chain with `originActive` and `destinationActive`. Skip chains where either is `false`.
 
 ## EVM contracts
 
-The Forwarder is the entry point for EVM swaps on every route except Blink, which has [its own contracts](#blink-contracts). It and the fee manager are each deployed at the same address on every supported EVM chain.
+The Forwarder is the entry point for EVM swaps on every route except Blink, which has [its own contracts](#blink-contracts). It and the fee manager are each deployed at the same address on every supported EVM chain except Elysium, where swaps run only on Blink.
 
 | Contract | Address |
 | --- | --- |
