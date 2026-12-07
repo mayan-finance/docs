@@ -19,7 +19,7 @@ The request to get the quote for swapping 100 USDC on Avalanche to receive SOL o
 #### Request:
 
 ```powershell
-curl -X 'GET' 'https://price-api.mayan.finance/v3/quote?amountIn=100&fromToken=0xb97ef9ef8734c71904d8002f8b6bc66dd9c48a6e&fromChain=avalanche&toToken=0x0000000000000000000000000000000000000000&toChain=solana&slippageBps=300&gasDrop=0&swift=true&mctp=true&fastMctp=true&wormhole=true&solanaProgram=FC4eXxkyrMPTjiYUpp4EAnkmwMbQyZ6NDCh1kfLn6vsf&forwarderAddress=0x337685fdaB40D39bd02028545a4FfA7D287cC3E2&sdkVersion=16_1_0'
+curl -X 'GET' 'https://price-api.mayan.finance/v3/quote?amountIn=100&fromToken=0xb97ef9ef8734c71904d8002f8b6bc66dd9c48a6e&fromChain=avalanche&toToken=0x0000000000000000000000000000000000000000&toChain=solana&slippageBps=300&gasDrop=0&swift=true&mctp=true&fastMctp=true&wormhole=true&solanaProgram=FC4eXxkyrMPTjiYUpp4EAnkmwMbQyZ6NDCh1kfLn6vsf&forwarderAddress=0x337685fdaB40D39bd02028545a4FfA7D287cC3E2&sdkVersion=16_2_0'
 ```
 
 #### List of request parameters:
@@ -35,14 +35,14 @@ curl -X 'GET' 'https://price-api.mayan.finance/v3/quote?amountIn=100&fromToken=0
 | slippageBps | Number | Yes\* | Maximum slippage in basis points (e.g. `300` = 3%, max `500`). Either `slippageBps` or `slippage` must be provided. |
 | slippage | Number | Yes\* | Maximum slippage as a decimal (e.g. `0.03` = 3%). Either `slippageBps` or `slippage` must be provided. |
 | swift | Boolean | No | Default is `false`. Set to `true` to quote [Swift](/architecture/swift) routes. |
-| mctp | Boolean | No | Default is `false`. Set to `true` to quote [MCTP](/architecture/mctp) routes. |
+| mctp | Boolean | No | Deprecated. Default is `false`. Set to `true` to quote [MCTP](/architecture/mctp) routes. Use `fastMctp` instead. |
 | fastMctp | Boolean | No | Default is `false`. Set to `true` to quote Fast MCTP routes. |
 | wormhole | Boolean | No | Default is `false`. Set to `true` to quote [Wormhole Swap](/architecture/wh-swap) routes. |
 | monoChain | Boolean | No | Default is `false`. Set to `true` to quote same-chain swaps, where `fromChain` and `toChain` are the same. |
 | gasless | Boolean | No | Enable gasless swap mode |
 | solanaProgram | String | No | Mayan Solana program address |
 | forwarderAddress | String | On EVM sources | The Mayan Forwarder contract, `0x337685fdaB40D39bd02028545a4FfA7D287cC3E2`. Pass it whenever `fromChain` is an EVM chain, because Swift quotes are not returned without it. |
-| sdkVersion | String | Yes | SDK version in `major_minor_patch` format, for example `16_1_0`. Requests without it fail with `406 SDK_VERSION_TOO_OLD`. Some routes only appear for recent versions, so send the latest. |
+| sdkVersion | String | Yes | SDK version in `major_minor_patch` format, for example `16_2_0`. Requests without it fail with `406 SDK_VERSION_TOO_OLD`. Some routes only appear for recent versions, so send the latest. |
 | referrer | String | No | Referrer Solana address that receives the referrer fee |
 | referrerBps | Number | No | Default is 0. The basis points the integrator earns through the referral program |
 | referrers | Object | No | Fee wallets per network, `{ evm, solana, sui }`, each a list of `{ address, bps }`. In a `GET` query string, use bracket notation, for example `referrers[evm][0][address]=0x…&referrers[evm][0][bps]=5`. Cannot be combined with `referrer`. See [Fees & Earning](/build/fees-earning). |
@@ -158,7 +158,7 @@ The following table shows the common fields of response:
 
 | Field | Type | Description |
 | --- | --- | --- |
-| type | String | Determines the bridge method which can be "WH", "SWIFT", "MCTP" or "FAST_MCTP" |
+| type | String | Determines the bridge method which can be "WH", "SWIFT" or "FAST_MCTP" |
 | effectiveAmountIn | Number | The actual input amount that will be deducted from user's wallet |
 | expectedAmountOut | Number | Expected output amount that user receives |
 | minAmountOut | Number | Minimum output amount |

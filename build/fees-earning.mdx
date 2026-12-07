@@ -42,6 +42,8 @@ const referrers = {
 const quotes = await fetchQuote({ /* ... */ }, { referrers });
 ```
 
+To earn on Blink, also request the quote with your Mayan API key as `apiKey`. A quote that carries a referrer fee without a key is not offered a Blink route at all. See [Blink](/architecture/blink#referrer-fees).
+
 Each route pays the fee on one chain, shown in the table below, to your wallet for that network. List a wallet for every network you support, because a route that pays on a network without one carries no referrer fee. This needs SDK v16.1.0 or later. On older versions, a `referrers` request is quoted only on Swift and on same-chain swaps that do not start on Solana.
 
 The `referrer` and `referrerBps` quote parameters still work. Pass your Solana address as `referrer`, then pass `{ evm, solana, sui }` with one address per network as `referrerAddresses` at swap time, and the SDK picks the right wallet for the route. Do not combine them with `referrers`.

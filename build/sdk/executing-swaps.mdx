@@ -98,7 +98,7 @@ Hand a quote to the function for its source chain. The user signs once, and deli
     const digest = res.Transaction?.digest ?? res.FailedTransaction?.digest;
     ```
 
-    Returns a Transaction containing the required Move calls, which you sign and broadcast yourself. From Sui, the SDK executes MCTP and Fast MCTP quotes. Swift quotes are not supported from Sui.
+    Returns a Transaction containing the required Move calls, which you sign and broadcast yourself. From Sui, the SDK executes MCTP, Fast MCTP and Blink quotes. Swift quotes are not supported from Sui.
 
     **Sui requires `@mysten/sui` v2 and a Core API client** as of SDK v15. A v1 `SuiClient` throws `core.listCoins is not a function`. `SuiGrpcClient` is recommended.
   </Tab>
