@@ -18,12 +18,107 @@ The payout comes from inventory the operator already holds on the destination ch
     Funds go into the Blink escrow along with the quote hash. When the input has to be swapped into the token the quote locks, the deposit goes through the Blink router first.
   </Step>
   <Step title="The operator pays the user">
-    Once the deposit is confirmed, the operator sends the output to the recipient on the destination chain. The user has their funds at this point.
+    Once the deposit has the confirmations it needs, which depend on the source chain and the size of the order, the operator sends the output to the recipient on the destination chain. The user has their funds at this point.
   </Step>
   <Step title="The deposit is released">
     The escrow releases the deposit to the operator after it has settled past a deep-reorg depth on the source chain.
   </Step>
 </Steps>
+
+## Quotes
+
+Mayan attaches the Blink order to a `BLINK` quote, as `blinkQuote`, when the quote request names the recipient as `destinationAddress` and the wallet that signs the swap as `swapperAddress`. The order is bound to those addresses, so pass the same ones to the swap function. A `BLINK` quote fetched without them is only a price preview, and swapping it fails with `Blink quote carries no order`.
+
+A refund goes to `swapperAddress` unless the order names another wallet. To refund to a different address on the source chain, pass it as `refundAddress` both to `fetchQuote` and in the swap options.
+
+The price of a Blink quote is fixed when it is issued and does not follow the market. The order carries an `expiresAt` 30 minutes after the quote is issued, and the SDK does not build a deposit for an order past it, so request a new quote if the user has waited on the confirmation screen.
+
+## Quote hash
+
+Every Blink order is identified by its quote hash, returned as `quoteHash` in `blinkQuote`. It is the keccak256 hash of the `orderParams` returned alongside it, so it is derived from the quote response alone. The deposit carries only the hash, and Blink fills or refunds the order from the parameters behind it.
+
+The hash commits to the following parameters.
+
+| Field | What it binds |
+| --- | --- |
+| `srcChain`, `dstChain` | Where the deposit is made and where the user is paid. |
+| `srcToken`, `dstToken` | The token the user sends and the token the user receives. |
+| `lockToken` | The token that reaches the escrow. It equals `srcToken` unless the input is swapped first. |
+| `expectedAmountIn` | The deposit the quote was priced for, in base units. |
+| `expectedAmountOut`, `expectedLockAmount` | The payout, and the amount reaching the escrow, expected for that deposit. |
+| `minLockAmount` | The smallest amount reaching the escrow that still fills the order. A deposit between it and `expectedLockAmount` is paid in proportion, and never below `minAmountOut`. |
+| `minAmountOut` | The least the recipient is paid. |
+| `gasDrop` | The native gas delivered with the payout, in base units. |
+| `recipient`, `refundAddress` | Who is paid on the destination chain, and where a refund goes on the source chain. |
+| `referrers` | Each referrer address and its rate in basis points. |
+| `routerAddress` | The Blink contract the deposit is made to. |
+| `refundFeeBridge` | The most a refund can deduct for its costs, in units of `lockToken`. |
+| `random` | 16 random bytes that keep otherwise identical quotes apart. |
+| `paramsVersion` | The version of the encoding below. |
+
+Because the hash is derived from the response, you can recompute it before the user signs and confirm that the order pays the recipient and the amounts you expect. The SDK runs this check before it builds any Blink deposit. It exports the same hash as `computeBlinkQuoteHash`, which takes the `orderParams` of the quote that `decodeBlinkQuote(quote.blinkQuote)` returns.
+
+The encoding is plain byte concatenation, so you can reproduce it in any language, and a contract can compute the same hash onchain with `abi.encodePacked` and `keccak256`. It starts with `paramsVersion` as one byte. Each field follows in tag order as a 2-byte tag, a 4-byte length and the value, all big-endian. Text fields, addresses included, are hashed as the UTF-8 text the quote returns, so use them exactly as they appear rather than as raw address bytes. Amounts are 32-byte unsigned integers, and `random` is its 16 raw bytes, which the quote response carries as base64.
+
+```typescript
+import { keccak256, numberToBytes } from "viem";
+import type { BlinkOrderParams, Referrer } from "@mayanfinance/swap-sdk";
+
+const textEncoder = new TextEncoder();
+
+const writeField = (out: number[], tag: number, value: Uint8Array): void => {
+  out.push((tag >>> 8) & 0xff, tag & 0xff);
+  const len = value.length;
+  out.push((len >>> 24) & 0xff, (len >>> 16) & 0xff, (len >>> 8) & 0xff, len & 0xff);
+  for (const byte of value) {
+    out.push(byte);
+  }
+};
+
+const referrersValue = (referrers: Referrer[]): Uint8Array => {
+  const out: number[] = [(referrers.length >>> 8) & 0xff, referrers.length & 0xff];
+  for (const referrer of referrers) {
+    const address = textEncoder.encode(referrer.address);
+    out.push((address.length >>> 8) & 0xff, address.length & 0xff);
+    for (const byte of address) {
+      out.push(byte);
+    }
+    out.push((referrer.bps >>> 8) & 0xff, referrer.bps & 0xff);
+  }
+  return Uint8Array.from(out);
+};
+
+export const encodeOrderParams = (params: BlinkOrderParams): Uint8Array => {
+  const out: number[] = [params.paramsVersion & 0xff];
+  const str = (tag: number, value: string) =>
+    writeField(out, tag, textEncoder.encode(value));
+  const int = (tag: number, value: string) =>
+    writeField(out, tag, numberToBytes(BigInt(value || "0"), { size: 32 }));
+  str(1, params.srcChain);
+  str(2, params.dstChain);
+  str(3, params.srcToken);
+  str(4, params.dstToken);
+  str(5, params.lockToken);
+  int(6, params.expectedAmountIn);
+  int(7, params.expectedAmountOut);
+  int(8, params.expectedLockAmount);
+  int(9, params.minLockAmount);
+  int(10, params.minAmountOut);
+  int(11, params.gasDrop);
+  str(12, params.recipient);
+  str(13, params.refundAddress);
+  writeField(out, 14, referrersValue(params.referrers));
+  str(15, params.routerAddress);
+  int(16, params.refundFeeBridge);
+  writeField(out, 17, params.random);
+  return Uint8Array.from(out);
+};
+
+export const computeQuoteHash = (params: BlinkOrderParams): string =>
+  keccak256(encodeOrderParams(params));
+```
+
+`paramsVersion` is currently `1`. The SDK tells Mayan the highest version it supports when it requests a quote and throws on an order with a newer one, so a swap that fails with `Blink quote uses params version` needs an SDK upgrade.
 
 ## Signer cluster
 

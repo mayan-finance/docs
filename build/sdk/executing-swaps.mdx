@@ -116,7 +116,7 @@ See [fees & earning](/build/fees-earning).
 
 ## Custom refund address
 
-On Swift quotes, `refundAddress` sends a refund to a different source-chain address than the wallet that signed.
+On Swift and Blink quotes, `refundAddress` sends a refund to a different source-chain address than the wallet that signed.
 
 ```typescript
 const tx = await swapFromEvm(
@@ -129,6 +129,7 @@ const tx = await swapFromEvm(
 On Solana, pass it in the `instructionOptions` argument of `swapFromSolana`.
 
 - Request the quote with `gasless: false`. Gasless Swift orders require the refund address to match the signer, and the SDK throws otherwise.
+- On Blink quotes, pass the same `refundAddress` to `fetchQuote`. The order is bound to its refund address when it is quoted, and the SDK throws if the two differ.
 - MCTP and Fast MCTP refund to `destinationAddress` on the destination chain. Wormhole Swap and same-chain swaps refund to the swapper wallet. On these quote types the SDK throws if `refundAddress` names any other wallet.
 - The address must be a valid wallet on the source chain. Zero addresses are rejected.
 - `swiftRefundAddress`, the previous name of this option, is still accepted on Swift quotes. If you pass both, they must name the same wallet.

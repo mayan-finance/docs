@@ -86,7 +86,7 @@ The order was refunded. On Swift, the input may be converted into the primary lo
 
 ### Can a refund go to a different address than the one that signed?
 
-On Swift quotes only, using `refundAddress`. Request the quote with `gasless: false`, since gasless Swift orders require the refund address to match the signer. See [executing swaps](/build/sdk/executing-swaps).
+On Swift and Blink quotes, using `refundAddress`. Request a Swift quote with `gasless: false`, since gasless Swift orders require the refund address to match the signer. On Blink, pass the same `refundAddress` to `fetchQuote` as well. See [executing swaps](/build/sdk/executing-swaps).
 
 ### Does Mayan ever hold user funds?
 
