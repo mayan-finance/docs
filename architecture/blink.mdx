@@ -56,7 +56,7 @@ The hash commits to the following parameters.
 | `random` | 16 random bytes that keep otherwise identical quotes apart. |
 | `paramsVersion` | The version of the encoding below. |
 
-Because the hash is derived from the response, you can recompute it before the user signs and confirm that the order pays the recipient and the amounts you expect. The SDK runs this check before it builds any Blink deposit. It exports the encoding as `computeBlinkQuoteHash`, which takes the `orderParams` that `decodeBlinkQuote(quote.blinkQuote)` returns.
+Because the hash is derived from the response, you can recompute it before the user signs and confirm that the order pays the recipient and the amounts you expect. The SDK runs this check before it builds any Blink deposit. It exports the same hash as `computeBlinkQuoteHash`, which takes the `orderParams` of the quote that `decodeBlinkQuote(quote.blinkQuote)` returns.
 
 The encoding is plain byte concatenation, so you can reproduce it in any language, and a contract can compute the same hash onchain with `abi.encodePacked` and `keccak256`. It starts with `paramsVersion` as one byte. Each field follows in tag order as a 2-byte tag, a 4-byte length and the value, all big-endian. Text fields, addresses included, are hashed as the UTF-8 text the quote returns, so use them exactly as they appear rather than as raw address bytes. Amounts are 32-byte unsigned integers, and `random` is its 16 raw bytes, which the quote response carries as base64.
 
