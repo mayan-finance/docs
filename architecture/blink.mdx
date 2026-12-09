@@ -120,6 +120,14 @@ export const computeQuoteHash = (params: BlinkOrderParams): string =>
 
 `paramsVersion` is currently `1`. The SDK tells Mayan the highest version it supports when it requests a quote and throws on an order with a newer one, so a swap that fails with `Blink quote uses params version` needs an SDK upgrade.
 
+## Settlement time
+
+A Blink swap takes about as long as the two chains need to confirm its transactions. Each Blink quote returns `etaSeconds`, the typical time for its route measured on recent orders.
+
+## Reorgs
+
+If a reorg on the source chain removes a deposit that Blink has already paid, the user keeps the payout and Mayan covers the loss. A deposit that disappears before it is paid is never filled.
+
 ## Signer cluster
 
 Blink is run by a single operator, but no single machine can move funds on its own. Every payout, refund and release is signed by a cluster of seven signer nodes, each running on its own server.
@@ -140,7 +148,7 @@ The same cluster enforces the wait before a release or a refund, since it does n
 
 ## Fees
 
-**Blink's fee is built into the quote.** It consists of a spread on the trade and a flat one-cent fee, and the quoted output is already net of both.
+**Blink's fee is built into the quote.** It consists of a spread on the trade and a flat fee, and the quoted output is already net of both.
 
 Blink quotes do not carry `protocolBps`. The fee is returned in dollars as `protocolFeeUsd`, so read it from each quote rather than hardcoding it.
 
@@ -184,11 +192,15 @@ An order is refunded when it cannot be filled. It is also refunded when the depo
 - The amount is below the quoted minimum.
 - The quote hash was already used.
 
+An order is not left waiting for a fill. If it has not been filled within a couple of minutes of its deposit being confirmed, it is refunded.
+
 The escrow returns the deposit to the refund address on the source chain. If the input was swapped first, the refund comes back in the locked token rather than the one the user sent.
 
 A refund deducts the order's gas costs, capped at the refund fee committed in the quote. There is no protocol fee or referrer fee on a refund, and a deposit worth less than that fee is not refunded.
 
 If gas has climbed past the committed amount, the difference is not taken from the deposit. The refund is retried a few times and then held for manual review.
+
+An order held for manual review keeps its funds in the escrow until it is resolved.
 
 ## Contract addresses
 
