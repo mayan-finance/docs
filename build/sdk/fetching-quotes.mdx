@@ -40,7 +40,8 @@ const quotes = await fetchQuote(
 | `referrer` | `string` | No | Wallet address that receives the referrer fee. Prefer `referrers` in the second argument. See [fees & earning](/build/fees-earning). |
 | `referrerBps` | `number` | No | Your share in basis points, used with `referrer`. |
 | `destinationAddress` | `string` | No | The recipient on the destination chain. Improves quote accuracy, for example by checking whether a Solana ATA exists. Pass it, and the same address to the swap function. |
-| `swapperAddress` | `string` | No | The wallet that signs the swap on the source chain. Pass it, and the same address to the swap function. |
+| `swapperAddress` | `string` | No | The wallet that signs the swap on the source chain. Pass it, and the same address to the swap function. A `BLINK` quote fetched without it and `destinationAddress` cannot be swapped. See [Blink](/architecture/blink#quotes). |
+| `refundAddress` | `string` | No | On Blink, the source-chain wallet a refund goes to when it is not `swapperAddress`. Pass the same address to the swap function. |
 
 As of v15, `fetchQuote` uses HTTP `POST` by default. The `GET` endpoint still works, but `generateFetchQuoteUrl`, which builds its URL, throws on some options, including `extraInstructions` and `referrers`.
 
