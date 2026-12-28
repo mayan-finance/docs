@@ -138,6 +138,7 @@
             "group": "APIs",
             "pages": [
               "build/integrate-swap-api",
+              "integration/tx-builder",
               "integration/quote-api",
               "integration/explorer-api"
             ]

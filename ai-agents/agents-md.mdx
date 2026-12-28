@@ -64,6 +64,7 @@ const tx = await swapFromEvm(
 - **ERC20 inputs need an allowance against the Mayan Forwarder**, available as `addresses.MAYAN_FORWARDER_CONTRACT`, or an EIP-2612 permit. On `BLINK` quotes the spender is a Blink contract, which `getEvmSwapApproval` returns.
 - **Read `protocolBps` off the quote rather than hardcoding a fee.** `BLINK` quotes return `protocolFeeUsd` instead.
 - **Import the SDK as ESM.** It needs Node 22+, and it loads ESM-only dependencies at import time, so `require()` needs Node 22.12+.
+- **Outside TypeScript, build transactions with the Transaction Builder API** from your backend. Self-hosting is recommended, and the hosted instance at `https://tx-builder.mayan.finance` needs an API key to build. See https://docs.mayan.finance/integration/tx-builder.
 - **Never invent a parameter.** If it is not in the docs, fetch the page and check.
 
 ## Displaying a quote to a user

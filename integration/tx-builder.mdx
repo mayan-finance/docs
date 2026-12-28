@@ -1,0 +1,228 @@
+---
+title: "Transaction Builder API"
+description: "Turn a quote into an unsigned transaction over HTTP, from any language."
+"og:title": "Transaction Builder API"
+---
+
+The Transaction Builder is an HTTP service that wraps the [SDK](/build/sdk). You send it a quote and it returns an unsigned transaction, which you sign and broadcast yourself. Your private key never leaves your side.
+
+Use it when your backend is written in a language the SDK does not cover, such as Python, Go or Rust. In TypeScript, use the [SDK](/build/sdk) directly.
+
+## Where to run it
+
+We recommend running the service yourself, because the transactions it returns move your users' funds. It is open source, and the [README](https://github.com/mayan-finance/tx-builder#readme) covers how to install, configure and run it. Your own instance does not require an API key.
+
+You can also use the instance Mayan hosts at `https://tx-builder.mayan.finance` with a valid Mayan API key. Send the key in the `x-api-key` header, and call the service from your backend so the key is not exposed. See [How do I get an API key?](/resources/technical-faq#how-do-i-get-an-api-key)
+
+## What it supports
+
+You can build swaps from EVM chains and Solana over [Swift](/architecture/swift), [Fast MCTP](/architecture/mctp) and [Wormhole Swap](/architecture/wh-swap), as well as same-chain swaps and [HyperCore](#hypercore) deposits and withdrawals.
+
+<Note>
+  The Transaction Builder does not currently support [Blink](/architecture/blink), so chains where swaps run only on Blink, such as Robinhood and Elysium, are not available through it. Use the [SDK](/build/sdk) for Blink swaps.
+</Note>
+
+## Endpoints
+
+| Endpoint | What it does | API key on the hosted instance |
+| --- | --- | --- |
+| `GET /quote` | Returns quotes for a pair. | Optional |
+| `POST /quote` | The same, with a JSON body. Needed for `referrers`. | Optional |
+| `POST /build` | Turns a quote into an unsigned transaction. | Required |
+| `POST /permit-params` | Returns the EIP-2612 permit to sign for an ERC20 input. | Required |
+| `POST /submit` | Submits a signed HyperCore withdrawal. | Optional |
+| `GET /tokens?chain=base` | Lists the tokens on one chain. | Optional |
+| `GET /tokens/all` | Lists the tokens on every chain. | Optional |
+| `GET /forwarder-address` | Returns the Mayan Forwarder address. | Optional |
+
+`/quote` does not take every [Quote API](/integration/quote-api) parameter, and it ignores the ones it does not know without an error. The [README](https://github.com/mayan-finance/tx-builder#fetch-quote) lists the main ones it accepts.
+
+## Build a swap
+
+The example swaps 100 USDC on Base to SOL on Solana.
+
+<Steps>
+  <Step title="Approve the input token">
+    For an ERC20 input, approve the [Mayan Forwarder](/integration/forwarder-contract) to spend the amount you are swapping. Native inputs need no approval.
+
+    If the token supports EIP-2612, you can sign a [permit](#using-a-permit) instead.
+  </Step>
+  <Step title="Get a quote">
+    ```bash
+    curl 'https://tx-builder.mayan.finance/quote?fromChain=base&fromToken=0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913&toChain=solana&toToken=0x0000000000000000000000000000000000000000&amountIn64=100000000&slippageBps=auto' \
+      -H "x-api-key: $MAYAN_API_KEY"
+    ```
+
+    The response is `{ "success": true, "quotes": [...] }`. Pick one quote. The fields are described in [Fetching Quotes](/build/sdk/fetching-quotes#reading-the-response).
+  </Step>
+  <Step title="Build the transaction">
+    Send the quote exactly as you received it. It is signed by Mayan, and a quote that has been changed is rejected with `INVALID_SIGNATURE`.
+
+    ```bash
+    curl -X POST 'https://tx-builder.mayan.finance/build' \
+      -H "x-api-key: $MAYAN_API_KEY" \
+      -H 'Content-Type: application/json' \
+      -d '{
+        "quote": { ... },
+        "params": {
+          "swapperAddress": "0xYourWallet",
+          "destinationAddress": "RecipientOnSolana",
+          "signerChainId": 8453
+        }
+      }'
+    ```
+
+    ```json
+    {
+      "success": true,
+      "transaction": {
+        "chainCategory": "evm",
+        "quoteType": "SWIFT",
+        "gasless": false,
+        "transaction": {
+          "to": "0x337685fdaB40D39bd02028545a4FfA7D287cC3E2",
+          "data": "0x...",
+          "value": "0x00",
+          "chainId": 8453
+        }
+      }
+    }
+    ```
+  </Step>
+  <Step title="Sign and send">
+    Sign the transaction with the swapper's wallet and broadcast it through your own RPC. Then [track it](/build/track-transactions) with the source transaction hash.
+  </Step>
+</Steps>
+
+### Full example in Python
+
+```python
+import os
+
+import requests
+from web3 import Web3
+
+TX_BUILDER = "https://tx-builder.mayan.finance"
+HEADERS = {"x-api-key": os.environ["MAYAN_API_KEY"]}
+
+USDC_ON_BASE = "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913"
+NATIVE = "0x0000000000000000000000000000000000000000"
+AMOUNT = 100_000_000  # 100 USDC, 6 decimals
+
+w3 = Web3(Web3.HTTPProvider(os.environ["BASE_RPC_URL"]))
+account = w3.eth.account.from_key(os.environ["PRIVATE_KEY"])
+
+
+def call(method, path, **kwargs):
+    body = requests.request(method, TX_BUILDER + path, headers=HEADERS, timeout=30, **kwargs).json()
+    if not body["success"]:
+        raise RuntimeError(f"{body['code']}: {body['error']}")
+    return body
+
+
+def send(tx):
+    tx = {
+        "from": account.address,
+        "nonce": w3.eth.get_transaction_count(account.address),
+        "gasPrice": w3.eth.gas_price,
+        "chainId": 8453,
+        **tx,
+    }
+    tx["gas"] = w3.eth.estimate_gas(tx)
+    tx_hash = w3.eth.send_raw_transaction(account.sign_transaction(tx).raw_transaction)
+    receipt = w3.eth.wait_for_transaction_receipt(tx_hash)
+    if receipt["status"] != 1:
+        raise RuntimeError(f"transaction reverted: {tx_hash.hex()}")
+    return Web3.to_hex(tx_hash)
+
+
+# 1. Approve the Forwarder
+forwarder = call("GET", "/forwarder-address")["forwarderAddress"]
+usdc = w3.eth.contract(
+    address=USDC_ON_BASE,
+    abi=[{
+        "name": "approve",
+        "type": "function",
+        "stateMutability": "nonpayable",
+        "inputs": [{"name": "spender", "type": "address"}, {"name": "amount", "type": "uint256"}],
+        "outputs": [{"name": "", "type": "bool"}],
+    }],
+)
+send({"to": USDC_ON_BASE, "data": usdc.encode_abi("approve", [forwarder, AMOUNT]), "value": 0})
+
+# 2. Get a quote
+quote = call("GET", "/quote", params={
+    "fromChain": "base",
+    "fromToken": USDC_ON_BASE,
+    "toChain": "solana",
+    "toToken": NATIVE,
+    "amountIn64": str(AMOUNT),
+    "slippageBps": "auto",
+})["quotes"][0]
+
+# 3. Build the transaction
+built = call("POST", "/build", json={
+    "quote": quote,
+    "params": {
+        "swapperAddress": account.address,
+        "destinationAddress": os.environ["SOLANA_RECIPIENT"],
+        "signerChainId": 8453,
+    },
+})["transaction"]["transaction"]
+
+# 4. Sign and send
+print(send({"to": built["to"], "data": built["data"], "value": int(built["value"], 16)}))
+```
+
+## Build parameters
+
+These go in `params` on `POST /build`.
+
+| Param | Required | Notes |
+| --- | --- | --- |
+| `swapperAddress` | Yes | The wallet that signs the swap on the source chain. |
+| `destinationAddress` | Yes | The recipient on the destination chain. |
+| `signerChainId` | On EVM sources | The EVM chain ID of the source chain, such as `8453` for Base. This is not the Wormhole chain ID. |
+| `permit` | No | A signed [permit](#using-a-permit), in place of an approval. |
+| `referrerAddresses` | To earn a referrer fee | If you requested the quote with `referrers`, pass the same object. If you used `referrer`, pass your wallet per network, `{ evm, solana, sui }`. See [Fees & Earning](/build/fees-earning). |
+| `customPayload` | No | Hex-encoded [custom payload](/integration/custom-payload). |
+| `swiftRefundAddress` | No | The source-chain address a refund goes to when it is not `swapperAddress`. Accepted only on Swift quotes. |
+
+## What comes back
+
+`chainCategory` tells you which kind of transaction you received.
+
+| `chainCategory` | `transaction` |
+| --- | --- |
+| `evm` | An object with `to`, `data`, `value` and `chainId`. `value` is a hex string. [HyperCore withdrawals](#hypercore) return `typedData` instead. |
+| `svm` | A base64-encoded Solana versioned transaction. Sign it as the swapper, keep any signatures already on it, and send it promptly because its blockhash expires. |
+
+## Using a permit
+
+For tokens with `supportsPermit: true`, a signature can replace the approval transaction.
+
+1. Send `{ "quote": { ... }, "walletAddress": "0xYourWallet" }` to `POST /permit-params`. When `required` is `false`, the quote needs no permit.
+2. Sign the returned `permitParams` as EIP-712 typed data. It holds `domain`, `types` and `value`, and the primary type is `Permit`.
+3. Pass `{ value, deadline, v, r, s }` as `params.permit` on `POST /build`, with `value` and `deadline` taken from `permitParams.value`.
+
+## HyperCore
+
+To deposit, request a quote with `toChain=hypercore` and build it like any other swap.
+
+To withdraw, request a quote with `fromChain=hypercore` and `gasless=true`. The `transaction` field of the `POST /build` response then holds `typedData` to sign as EIP-712 typed data, where the primary type is the only key in `types`. Send `{ transaction, signature }` to `POST /submit`, with that `transaction` field unchanged. The response carries an `orderId` you can track.
+
+See [HyperCore deposit & withdraw](/integration/hyperliquid) for tokens, minimums and tracking.
+
+## Errors
+
+A failed request returns `{ "success": false, "error": "...", "code": "..." }`.
+
+| `code` | Meaning |
+| --- | --- |
+| `INVALID_REQUEST` | A parameter is missing or invalid. |
+| `UNAUTHORIZED` | The API key is missing or not valid. |
+| `INVALID_SIGNATURE` | The quote was changed after it was issued. |
+| `BUILD_FAILED` | The transaction could not be built. `error` holds the reason. |
+| `INTERNAL_ERROR` | The service hit an unexpected error or could not read the request. |
+
+Quote errors such as `ROUTE_NOT_FOUND` and `AMOUNT_TOO_LARGE` are passed through from the [Quote API](/integration/quote-api).
