@@ -298,6 +298,196 @@
       "source": "/architecture/relayers.md",
       "destination": "/architecture/wh-swap.md",
       "permanent": true
+    },
+    {
+      "source": "/dapp/gas-on-destination",
+      "destination": "/application/gas-on-destination",
+      "permanent": true
+    },
+    {
+      "source": "/dapp/gas-on-destination.md",
+      "destination": "/application/gas-on-destination.md",
+      "permanent": true
+    },
+    {
+      "source": "/dapp/user-manual",
+      "destination": "/application/user-manual",
+      "permanent": true
+    },
+    {
+      "source": "/dapp/user-manual.md",
+      "destination": "/application/user-manual.md",
+      "permanent": true
+    },
+    {
+      "source": "/dapp/relayer-fees",
+      "destination": "/application/relayer-fees",
+      "permanent": true
+    },
+    {
+      "source": "/dapp/relayer-fees.md",
+      "destination": "/application/relayer-fees.md",
+      "permanent": true
+    },
+    {
+      "source": "/dapp/mayan-explorer",
+      "destination": "/application/mayan-explorer",
+      "permanent": true
+    },
+    {
+      "source": "/dapp/mayan-explorer.md",
+      "destination": "/application/mayan-explorer.md",
+      "permanent": true
+    },
+    {
+      "source": "/features/gas-on-destination",
+      "destination": "/application/gas-on-destination",
+      "permanent": true
+    },
+    {
+      "source": "/features/gas-on-destination.md",
+      "destination": "/application/gas-on-destination.md",
+      "permanent": true
+    },
+    {
+      "source": "/features/gas-drop",
+      "destination": "/application/gas-on-destination",
+      "permanent": true
+    },
+    {
+      "source": "/features/gas-drop.md",
+      "destination": "/application/gas-on-destination.md",
+      "permanent": true
+    },
+    {
+      "source": "/audits",
+      "destination": "/resources/audits",
+      "permanent": true
+    },
+    {
+      "source": "/audits.md",
+      "destination": "/resources/audits.md",
+      "permanent": true
+    },
+    {
+      "source": "/faq",
+      "destination": "/resources/technical-faq",
+      "permanent": true
+    },
+    {
+      "source": "/faq.md",
+      "destination": "/resources/technical-faq.md",
+      "permanent": true
+    },
+    {
+      "source": "/integration/sdk",
+      "destination": "/build/sdk",
+      "permanent": true
+    },
+    {
+      "source": "/integration/sdk.md",
+      "destination": "/build/sdk.md",
+      "permanent": true
+    },
+    {
+      "source": "/build/sdk/overview",
+      "destination": "/build/sdk",
+      "permanent": true
+    },
+    {
+      "source": "/build/sdk/overview.md",
+      "destination": "/build/sdk.md",
+      "permanent": true
+    },
+    {
+      "source": "/architecture/refunds",
+      "destination": "/how-mayan-works/refunds",
+      "permanent": true
+    },
+    {
+      "source": "/architecture/refunds.md",
+      "destination": "/how-mayan-works/refunds.md",
+      "permanent": true
+    },
+    {
+      "source": "/mctp",
+      "destination": "/architecture/mctp",
+      "permanent": true
+    },
+    {
+      "source": "/mctp.md",
+      "destination": "/architecture/mctp.md",
+      "permanent": true
+    },
+    {
+      "source": "/contracts",
+      "destination": "/resources/chains-contracts",
+      "permanent": true
+    },
+    {
+      "source": "/contracts.md",
+      "destination": "/resources/chains-contracts.md",
+      "permanent": true
+    },
+    {
+      "source": "/contract-addresses",
+      "destination": "/resources/chains-contracts",
+      "permanent": true
+    },
+    {
+      "source": "/contract-addresses.md",
+      "destination": "/resources/chains-contracts.md",
+      "permanent": true
+    },
+    {
+      "source": "/architecture/contracts",
+      "destination": "/resources/chains-contracts",
+      "permanent": true
+    },
+    {
+      "source": "/architecture/contracts.md",
+      "destination": "/resources/chains-contracts.md",
+      "permanent": true
+    },
+    {
+      "source": "/architecture/contract-addresses",
+      "destination": "/resources/chains-contracts",
+      "permanent": true
+    },
+    {
+      "source": "/architecture/contract-addresses.md",
+      "destination": "/resources/chains-contracts.md",
+      "permanent": true
+    },
+    {
+      "source": "/integration/contracts",
+      "destination": "/resources/chains-contracts",
+      "permanent": true
+    },
+    {
+      "source": "/integration/contracts.md",
+      "destination": "/resources/chains-contracts.md",
+      "permanent": true
+    },
+    {
+      "source": "/integration/contract-addresses",
+      "destination": "/resources/chains-contracts",
+      "permanent": true
+    },
+    {
+      "source": "/integration/contract-addresses.md",
+      "destination": "/resources/chains-contracts.md",
+      "permanent": true
+    },
+    {
+      "source": "/resources/contract-addresses",
+      "destination": "/resources/chains-contracts",
+      "permanent": true
+    },
+    {
+      "source": "/resources/contract-addresses.md",
+      "destination": "/resources/chains-contracts.md",
+      "permanent": true
     }
   ],
   "seo": {
