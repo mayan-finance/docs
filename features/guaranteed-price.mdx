@@ -43,6 +43,12 @@ It does not work for a payment. A merchant cannot display one number and receive
 
 Handle both. A pair that returns a Guaranteed Price quote on one order may return a mode `2` quote on another, so branch on the field rather than assuming a route always behaves one way.
 
+## Turning it off
+
+Send `guaranteedPrice: false` in a [Quote API](/integration/quote-api) request and Mayan does not offer Guaranteed Price on it. An order that would have been eligible is quoted on mode `2` instead.
+
+We do not recommend this, because the user loses the exact output amount. Leave the parameter out unless your integration cannot handle mode `3` quotes.
+
 ## Supported assets
 
 | Transfer | Guaranteed Price |
